@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DREAM HOUSE — O‘zbekiston Uylari va Ko‘chmas Mulk Platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="light-mode">
+
+  <!-- LOADING SCREEN -->
+  <div id="pageLoader" class="page-loader">
+    <div class="loader-box">
+      <div class="loader-emblem">DH</div>
+      <span>DREAM HOUSE</span>
+    </div>
+  </div>
+
+  <!-- TOP DEMO & CURRENCY BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span data-i18n="top_notice">🏛️ DREAM HOUSE O‘zbekiston — Barcha e’lonlar platforma imkoniyatlarini namoyish etuvchi DEMO ma’lumotlardir.</span>
+      <div class="top-bar-controls">
+        <button id="currencyToggleBtn" class="pill-mini" title="Valyutani almashtirish">
+          💱 <span id="activeCurrencyLabel">USD ($)</span>
+        </button>
+        <span class="rate-note" data-i18n="rate_note">Taxminiy kurs: 1$ ≈ 12 850 so‘m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="brand">
+        <div class="brand-icon">⌂</div>
+        <div class="brand-text">
+          <span class="brand-name">DREAM HOUSE</span>
+          <span class="brand-sub" data-i18n="brand_sub">O‘zbekiston Ko‘chmas Mulk</span>
+        </div>
+      </a>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="#home" class="nav-link active" data-i18n="nav_home">Bosh sahifa</a>
+        <a href="#catalog" class="nav-link" data-nav-cat="all" data-i18n="nav_houses">Uylar</a>
+        <a href="#catalog" class="nav-link" data-nav-cat="Kvartiralar" data-i18n="nav_apartments">Kvartiralar</a>
+        <a href="#catalog" class="nav-link" data-nav-cat="Hashamatli villalar" data-i18n="nav_villas">Villalar</a>
+        <a href="#catalog" class="nav-link" data-nav-deal="ijara" data-i18n="nav_rent">Ijara</a>
+        <a href="#catalog" class="nav-link" data-nav-cat="Yangi qurilgan uylar" data-i18n="nav_new">Yangi qurilishlar</a>
+        <a href="#mapSection" class="nav-link" data-i18n="nav_map">Xarita</a>
+        <a href="#about" class="nav-link" data-i18n="nav_about">Biz haqimizda</a>
+        <a href="#contact" class="nav-link" data-i18n="nav_contact">Aloqa</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#catalog" class="icon-btn" title="Qidiruv" aria-label="Search">🔍</a>
+        <button id="openFavBtn" class="icon-btn" title="Sevimlilar" aria-label="Favorites">
+          🤍 <span class="count-badge" id="favCountBadge">0</span>
+        </button>
+        <button id="openCompareBtn" class="icon-btn" title="Solishtirish" aria-label="Compare">
+          ⚖️ <span class="count-badge" id="compareCountBadge">0</span>
+        </button>
+        <button id="openPostModalBtn" class="btn btn-gold btn-sm" data-i18n="nav_post">+ E’lon joylashtirish</button>
+
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+
+        <button id="themeToggleBtn" class="icon-btn" title="Tun/Kun rejimi" aria-label="Theme">🌙</button>
+
+        <button id="hamburgerBtn" class="hamburger-btn" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section" id="home">
+    <div class="hero-overlay"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="hero-badge" data-i18n="hero_badge">O‘ZBEKISTON PREMIUM KO‘CHMAS MULK PORTALI</span>
+        <h1 data-i18n="hero_title">Orzuingizdagi uy shu yerdan boshlanadi!</h1>
+        <p data-i18n="hero_desc">
+          Toshkent, Samarqand, Buxoro va O‘zbekistonning barcha hududlaridagi zamonaviy kvartiralar, hashamatli villalar, hovlili uylar va yangi turar-joy majmualarini qidiring, solishtiring va 360° virtual ko‘ring.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#catalog" class="btn btn-primary btn-lg" data-i18n="btn_browse">Uylarni ko‘rish</a>
+          <button id="heroPostBtn" class="btn btn-outline-light btn-lg" data-i18n="btn_post">E’lon joylashtirish</button>
+        </div>
+      </div>
+
+      <!-- HERO SEARCH PANEL -->
+      <div class="hero-search-panel">
+        <div class="search-tabs">
+          <button class="s-tab active" data-deal="all" data-i18n="deal_all">Barchasi</button>
+          <button class="s-tab" data-deal="sotuv" data-i18n="deal_sale">Sotiladi</button>
+          <button class="s-tab" data-deal="ijara" data-i18n="deal_rent">Ijaraga</button>
+        </div>
+
+        <div class="hero-search-grid">
+          <div class="field-box">
+            <label data-i18n="lbl_region">Viloyat</label>
+            <select id="heroRegion">
+              <option value="all">Barcha viloyatlar</option>
+              <option value="Toshkent shahri">Toshkent shahri</option>
+              <option value="Toshkent viloyati">Toshkent viloyati</option>
+              <option value="Samarqand">Samarqand</option>
+              <option value="Buxoro">Buxoro</option>
+              <option value="Andijon">Andijon</option>
+              <option value="Farg‘ona">Farg‘ona</option>
+              <option value="Namangan">Namangan</option>
+            </select>
+          </div>
+
+          <div class="field-box">
+            <label data-i18n="lbl_district">Shahar yoki tuman</label>
+            <input type="text" id="heroDistrict" placeholder="Masalan: Mirzo Ulug‘bek, Yunusobod..." />
+          </div>
+
+          <div class="field-box">
+            <label data-i18n="lbl_type">Uy turi</label>
+            <select id="heroType">
+              <option value="all">Barcha turlar</option>
+              <option value="Hovlili uylar">Hovlili uylar</option>
+              <option value="Kvartiralar">Kvartiralar</option>
+              <option value="Yangi qurilgan uylar">Yangi qurilgan uylar</option>
+              <option value="Hashamatli villalar">Hashamatli villalar</option>
+              <option value="Kottejlar">Kottejlar</option>
+              <option value="Ijaraga beriladigan uylar">Ijaraga beriladigan uylar</option>
+              <option value="Sotiladigan uylar">Sotiladigan uylar</option>
+              <option value="Tijorat binolari">Tijorat binolari</option>
+              <option value="Yer uchastkalari">Yer uchastkalari</option>
+              <option value="Penthauslar">Penthauslar</option>
+            </select>
+          </div>
+
+          <div class="field-box">
+            <label data-i18n="lbl_min_price">Minimal narx ($)</label>
+            <input type="number" id="heroMinPrice" placeholder="0" min="0" />
+          </div>
+
+          <div class="field-box">
+            <label data-i18n="lbl_max_price">Maksimal narx ($)</label>
+            <input type="number" id="heroMaxPrice" placeholder="1000000" min="0" />
+          </div>
+
+          <div class="field-box">
+            <label data-i18n="lbl_rooms">Xonalar soni</label>
+            <select id="heroRooms">
+              <option value="all">Istalgan</option>
+              <option value="1">1 xona</option>
+              <option value="2">2 xona</option>
+              <option value="3">3 xona</option>
+              <option value="4">4 xona</option>
+              <option value="5">5+ xona</option>
+            </select>
+          </div>
+
+          <button id="heroSearchBtn" class="btn btn-gold search-submit-btn" data-i18n="btn_search">
+            🔍 Qidirish
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM STATISTICS -->
+  <section class="stats-bar">
+    <div class="container stats-grid">
+      <div class="stat-box">
+        <strong>150+</strong>
+        <span data-i18n="stat_listings">Demo ko‘chmas mulk e’lonlari</span>
+      </div>
+      <div class="stat-box">
+        <strong>10</strong>
+        <span data-i18n="stat_cats">Asosiy mulk toifalari</span>
+      </div>
+      <div class="stat-box">
+        <strong>14</strong>
+        <span data-i18n="stat_regions">O‘zbekiston hududlari</span>
+      </div>
+      <div class="stat-box">
+        <strong>360°</strong>
+        <span data-i18n="stat_tour">Virtual sayohat imkoniyati</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK SHOWCASE SECTIONS (FEATURED / LUXURY / VILLAS) -->
+  <section class="section showcase-section">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <span class="section-tag" data-i18n="tag_featured">TANLANGAN TAKLIFLAR</span>
+          <h2 class="section-title" data-i18n="title_featured">Mashhur va Hashamatli Uylar (Demo)</h2>
+        </div>
+        <a href="#catalog" class="btn btn-outline" data-i18n="btn_all_listings">Barcha e’lonlar →</a>
+      </div>
+      <div id="featuredGrid" class="properties-grid"></div>
+    </div>
+  </section>
+
+  <!-- MAIN CATALOG WITH ADVANCED FILTERS -->
+  <section class="section section-alt" id="catalog">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <span class="section-tag" data-i18n="tag_catalog">TO‘LIQ KATALOG</span>
+          <h2 class="section-title" data-i18n="title_catalog">O‘zbekiston Ko‘chmas Mulk Bazasi</h2>
+          <p class="results-counter"><span data-i18n="lbl_found">Topilgan e’lonlar:</span> <strong id="totalFoundCount">150</strong> ta (Demo)</p>
+        </div>
+
+        <div class="sort-box">
+          <label data-i18n="lbl_sort">Saralash:</label>
+          <select id="sortSelect" class="control-input">
+            <option value="featured" data-i18n="sort_featured">Tavsiya etilgan</option>
+            <option value="newest" data-i18n="sort_newest">Eng yangi</option>
+            <option value="price-asc" data-i18n="sort_cheap">Eng arzon</option>
+            <option value="price-desc" data-i18n="sort_exp">Eng qimmat</option>
+            <option value="area-desc" data-i18n="sort_area">Maydoni katta</option>
+            <option value="views-desc" data-i18n="sort_views">Eng ko‘p ko‘rilgan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 10 CATEGORIES HORIZONTAL PILLS -->
+      <div class="category-pills" id="categoryPills">
+        <button class="cat-pill active" data-cat="all" data-i18n="cat_all">Barchasi (150+)</button>
+        <button class="cat-pill" data-cat="Hovlili uylar">Hovlili uylar</button>
+        <button class="cat-pill" data-cat="Kvartiralar">Kvartiralar</button>
+        <button class="cat-pill" data-cat="Yangi qurilgan uylar">Yangi qurilgan uylar</button>
+        <button class="cat-pill" data-cat="Hashamatli villalar">Hashamatli villalar</button>
+        <button class="cat-pill" data-cat="Kottejlar">Kottejlar</button>
+        <button class="cat-pill" data-cat="Ijaraga beriladigan uylar">Ijaraga beriladigan uylar</button>
+        <button class="cat-pill" data-cat="Sotiladigan uylar">Sotiladigan uylar</button>
+        <button class="cat-pill" data-cat="Tijorat binolari">Tijorat binolari</button>
+        <button class="cat-pill" data-cat="Yer uchastkalari">Yer uchastkalari</button>
+        <button class="cat-pill" data-cat="Penthauslar">Penthauslar</button>
+      </div>
+
+      <!-- ADVANCED FILTER DRAWER / PANEL -->
+      <div class="advanced-filters-card">
+        <div class="adv-grid">
+          <input type="text" id="filterKeyword" class="control-input" placeholder="Nomi, shahar yoki tuman bo‘yicha qidirish..." />
+
+          <select id="filterDeal" class="control-input">
+            <option value="all">Sotuv / Ijara (Barchasi)</option>
+            <option value="sotuv">Sotiladi</option>
+            <option value="ijara">Ijaraga beriladi</option>
+          </select>
+
+          <select id="filterRegion" class="control-input">
+            <option value="all">Barcha viloyatlar</option>
+            <option value="Toshkent shahri">Toshkent shahri</option>
+            <option value="Toshkent viloyati">Toshkent viloyati</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Andijon">Andijon</option>
+            <option value="Farg‘ona">Farg‘ona</option>
+            <option value="Namangan">Namangan</option>
+          </select>
+
+          <select id="filterRooms" class="control-input">
+            <option value="all">Xonalar (Barchasi)</option>
+            <option value="1">1 xona</option>
+            <option value="2">2 xona</option>
+            <option value="3">3 xona</option>
+            <option value="4">4 xona</option>
+            <option value="5">5+ xona</option>
+          </select>
+
+          <select id="filterRenovation" class="control-input">
+            <option value="all">Ta’mir holati (Barchasi)</option>
+            <option value="Yevrota’mir">Yevrota’mir</option>
+            <option value="Mualliflik dizayni">Mualliflik dizayni</option>
+            <option value="O‘rtacha ta’mir">O‘rtacha ta’mir</option>
+            <option value="Qora suvoq (Korobka)">Qora suvoq (Korobka)</option>
+          </select>
+
+          <select id="filterBuildingAge" class="control-input">
+            <option value="all">Qurilish turi (Barchasi)</option>
+            <option value="new">Yangi qurilgan (2023–2026)</option>
+            <option value="secondary">Ikkilamchi bozor</option>
+          </select>
+
+          <input type="number" id="filterMinPrice" class="control-input" placeholder="Min narx ($)" min="0" />
+          <input type="number" id="filterMaxPrice" class="control-input" placeholder="Max narx ($)" min="0" />
+          <input type="number" id="filterMinArea" class="control-input" placeholder="Min maydon (m²)" min="0" />
+          <input type="number" id="filterFloor" class="control-input" placeholder="Qavat (masalan: 3)" min="1" />
+
+          <select id="filterAmenity" class="control-input">
+            <option value="all">Qulayliklar (Barchasi)</option>
+            <option value="Avtoturargoh">Avtoturargoh</option>
+            <option value="Garaj">Garaj</option>
+            <option value="Hovli">Hovli</option>
+            <option value="Bog‘">Bog‘</option>
+            <option value="Balkon">Balkon</option>
+            <option value="Lift">Lift</option>
+            <option value="Konditsioner">Konditsioner</option>
+            <option value="Isitish tizimi">Isitish tizimi</option>
+            <option value="Internet">Internet</option>
+            <option value="Qo‘riqlash">Qo‘riqlash</option>
+            <option value="Bolalar maydonchasi">Bolalar maydonchasi</option>
+            <option value="Mebel va maishiy texnika">Mebel va maishiy texnika</option>
+          </select>
+
+          <button id="resetFiltersBtn" class="btn btn-outline" data-i18n="btn_reset">Filtrlarni tozalash</button>
+        </div>
+      </div>
+
+      <!-- PROPERTIES LIST -->
+      <div id="catalogGrid" class="properties-grid"></div>
+
+      <!-- LOAD MORE & PAGINATION -->
+      <div class="pagination-controls">
+        <button id="loadMoreBtn" class="btn btn-primary" data-i18n="btn_load_more">Yana ko‘rish (+12)</button>
+        <div id="paginationNumbers" class="page-numbers"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MAP SECTION (OPENSTREETMAP + LEAFLET) -->
+  <section class="section" id="mapSection">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <span class="section-tag" data-i18n="tag_map">INTERAKTIV XARITA</span>
+          <h2 class="section-title" data-i18n="title_map">O‘zbekiston Bo‘ylab Ko‘chmas Mulklar Xaritasi</h2>
+          <p class="section-note" data-i18n="map_note">* Xaritadagi nuqtalar tuman/shahar markazlari bo‘yicha taxminiy demo joylashuvni ko‘rsatadi.</p>
+        </div>
+        <select id="mapRegionSelect" class="control-input" style="max-width:240px;">
+          <option value="all">Barcha hududlar</option>
+          <option value="Toshkent shahri">Toshkent shahri</option>
+          <option value="Toshkent viloyati">Toshkent viloyati</option>
+          <option value="Samarqand">Samarqand</option>
+          <option value="Buxoro">Buxoro</option>
+          <option value="Andijon">Andijon</option>
+          <option value="Farg‘ona">Farg‘ona</option>
+          <option value="Namangan">Namangan</option>
+        </select>
+      </div>
+      <div id="uzbekistanMap" class="leaflet-map-box"></div>
+    </div>
+  </section>
+
+  <!-- MORTGAGE & PRICE CALCULATOR SECTION -->
+  <section class="section section-alt" id="calculator">
+    <div class="container">
+      <div class="calc-card">
+        <div class="calc-info">
+          <span class="section-tag" data-i18n="tag_calc">MOLIYAVIY VOSITA</span>
+          <h2 class="section-title" data-i18n="title_calc">Uy Narxi va Ipoteka Kalkulyatori</h2>
+          <p data-i18n="desc_calc">
+            Boshlang‘ich to‘lov, yillik foiz stavkasi va kredit muddatini kiritib taxminiy oylik to‘lovni hisoblang.
+          </p>
+          <div class="disclaimer-box" data-i18n="calc_disclaimer">
+            ℹ️ Eslatma: Hisob-kitoblar taxminiy ma’lumot berish uchun mo‘ljallangan bo‘lib, bankning rasmiy taklifi hisoblanmaydi.
+          </div>
+        </div>
+
+        <div class="calc-form-grid">
+          <div class="field-box">
+            <label>Uy narxi ($)</label>
+            <input type="number" id="calcPrice" value="120000" min="1000" />
+          </div>
+          <div class="field-box">
+            <label>Boshlang‘ich to‘lov (%)</label>
+            <input type="number" id="calcDownPercent" value="25" min="0" max="90" />
+          </div>
+          <div class="field-box">
+            <label>Yillik foiz stavkasi (%)</label>
+            <input type="number" id="calcRate" value="18" min="1" max="50" step="0.5" />
+          </div>
+          <div class="field-box">
+            <label>Muddat (yil)</label>
+            <input type="number" id="calcYears" value="15" min="1" max="30" />
+          </div>
+
+          <div class="calc-results-box">
+            <div>
+              <small>Kredit summasi:</small>
+              <strong id="calcLoanOut">$90,000</strong>
+            </div>
+            <div>
+              <small>Taxminiy oylik to‘lov:</small>
+              <strong id="calcMonthlyOut">$1,449 / oy</strong>
+            </div>
+            <div>
+              <small>So‘mdagi ekvivalenti (taxminiy):</small>
+              <strong id="calcUzsOut">18 619 650 so‘m / oy</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENTS & EXPERTS SECTION -->
+  <section class="section" id="agents">
+    <div class="container">
+      <div class="section-header-center">
+        <span class="section-tag" data-i18n="tag_agents">MUTAXASSISLAR</span>
+        <h2 class="section-title" data-i18n="title_agents">Ko‘chmas Mulk Ekspertlari (Demo)</h2>
+      </div>
+      <div class="agents-grid" id="agentsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT & SERVICES SECTION -->
+  <section class="section section-alt" id="about">
+    <div class="container about-grid">
+      <div>
+        <span class="section-tag" data-i18n="tag_about">BIZ HAQIMIZDA</span>
+        <h2 class="section-title" data-i18n="title_about">DREAM HOUSE — O‘zbekistonda Ko‘chmas Mulk Tanlashning Yangi Standarti</h2>
+        <p style="margin-top:14px; color:var(--text-muted);" data-i18n="about_p1">
+          Biz xaridorlar, ijarachilar va mulk egalarini yagona shaffof platformada birlashtiramiz. Har bir e’lon batafsil texnik ko‘rsatkichlar, qulayliklar ro‘yxati, interaktiv xarita va 360° virtual sayohat imkoniyati bilan boyitilgan.
+        </p>
+        <div class="service-list">
+          <div class="srv-item">✅ <strong>Uy sotish va sotib olish:</strong> Hujjatlarni huquqiy tekshirish va bozor narxini baholash bo‘yicha maslahat.</div>
+          <div class="srv-item">✅ <strong>Uzoq va qisqa muddatli ijara:</strong> Toshkent va viloyatlardagi tekshirilgan xonadonlar va tijorat obyektlari.</div>
+          <div class="srv-item">✅ <strong>Yangi turar-joy majmualari:</strong> Quruvchi kompaniyalarning bo‘lib to‘lash va ipoteka shartlari.</div>
+        </div>
+      </div>
+      <div class="about-image-frame">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Dream House Architecture" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS & FAQ -->
+  <section class="section" id="faq">
+    <div class="container two-col-info">
+      <div>
+        <span class="section-tag">FIKRLAR</span>
+        <h2 class="section-title" style="margin-bottom:20px;">Mijozlarimiz Tajribasi (Demo)</h2>
+        <div class="reviews-stack">
+          <div class="review-card">
+            <p>“Toshkentning Mirzo Ulug‘bek tumanidan 3 xonali kvartirani solishtirish jadvali orqali juda tez tanladik. Interfeys nihoyatda qulay.”</p>
+            <strong>— Jamshid R., Toshkent</strong>
+          </div>
+          <div class="review-card">
+            <p>“Samarqanddagi hovlili uylarni xaritada ko‘rib, 360° panorama orqali xonalar joylashuvini oldindan baholadik.”</p>
+            <strong>— Nilufar K., Samarqand</strong>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="section-tag">FAQ</span>
+        <h2 class="section-title" style="margin-bottom:20px;">Ko‘p Beriladigan Savollar</h2>
+        <div id="faqAccordion" class="faq-stack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section class="section section-alt" id="contact">
+    <div class="container contact-grid">
+      <div class="contact-card">
+        <span class="section-tag">ALOQA</span>
+        <h2 class="section-title">Mutaxassislar Bilan Bog‘laning</h2>
+        <p style="color:var(--text-muted); margin:12px 0 20px;">Ko‘chmas mulk sotib olish, ijaraga berish yoki e’lon joylashtirish bo‘yicha savollaringizni qoldiring.</p>
+        <div class="c-line">📍 <strong>Manzil:</strong> Toshkent shahri, Amir Temur shoh ko‘chasi, 108</div>
+        <div class="c-line">📞 <strong>Telefon:</strong> +998 (71) 200-44-55</div>
+        <div class="c-line">✉️ <strong>Email:</strong> info@dreamhouse.uz</div>
+        <div class="c-line">🕒 <strong>Ish vaqti:</strong> Dushanba – Yakshanba, 09:00 – 20:00</div>
+      </div>
+
+      <form id="contactForm" class="contact-form-card">
+        <div class="field-box">
+          <label>Ismingiz *</label>
+          <input type="text" required placeholder="Azizbek Karimov" />
+        </div>
+        <div class="field-box">
+          <label>Telefon raqamingiz *</label>
+          <input type="tel" required placeholder="+998 90 123-45-67" />
+        </div>
+        <div class="field-box">
+          <label>Xabar matni *</label>
+          <textarea rows="4" required placeholder="Qaysi tumandan uy izlayapsiz?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Xabarni yuborish (Demo)</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="color:#fff; margin-bottom:12px;">
+          <div class="brand-icon">⌂</div>
+          <span class="brand-name">DREAM HOUSE</span>
+        </div>
+        <p style="color:#CBD5C0; font-size:0.9rem;">
+          “Orzuingizdagi uy shu yerdan boshlanadi!” — O‘zbekiston bo‘ylab zamonaviy ko‘chmas mulk katalogi (Demo platforma).
+        </p>
+      </div>
+      <div class="f-links">
+        <h4>Kategoriyalar</h4>
+        <a href="#catalog" data-nav-cat="Hovlili uylar">Hovlili uylar</a>
+        <a href="#catalog" data-nav-cat="Kvartiralar">Kvartiralar</a>
+        <a href="#catalog" data-nav-cat="Hashamatli villalar">Hashamatli villalar</a>
+        <a href="#catalog" data-nav-cat="Yangi qurilgan uylar">Yangi qurilgan uylar</a>
+      </div>
+      <div class="f-links">
+        <h4>Bo‘limlar</h4>
+        <a href="#mapSection">Interaktiv xarita</a>
+        <a href="#calculator">Ipoteka kalkulyatori</a>
+        <a href="#agents">Agentlar</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="f-links">
+        <h4>Aloqa</h4>
+        <a href="tel:+998712004455">+998 (71) 200-44-55</a>
+        <a href="#contact">Toshkent, Amir Temur 108</a>
+        <a href="#contact">Telegram • Instagram</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 DREAM HOUSE Uzbekistan. Barcha huquqlar himoyalangan. Platformadagi barcha e’lonlar demo maqsadida joylashtirilgan.</p>
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTopBtn" class="back-to-top" aria-label="Top">↑</button>
+
+  <!-- MODAL 1: PROPERTY FULL DETAILS + GALLERY + 360° TOUR + VIEWING BOOKING -->
+  <div id="propertyModal" class="modal-backdrop hidden">
+    <div class="modal-window modal-xl">
+      <button class="modal-close" data-close="propertyModal">✕</button>
+      <div id="propertyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 360° VIRTUAL TOUR VIEWER -->
+  <div id="tour360Modal" class="modal-backdrop hidden">
+    <div class="modal-window modal-lg">
+      <button class="modal-close" data-close="tour360Modal">✕</button>
+      <div class="tour-header">
+        <span class="section-tag">360° DEMO PANORAMA</span>
+        <h3 id="tourTitle">360° Virtual Sayohat</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted);">
+          Sichqoncha yoki barmoq bilan chapga/o‘ngga surib xonani 360° ko‘ring (Demo panorama rejimi).
+        </p>
+      </div>
+      <div class="room-switcher" id="tourRoomBtns"></div>
+      <div id="panoramaStage" class="panorama-stage">
+        <div class="panorama-hint">↔ 360° aylantirish uchun suring</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: POST NEW LISTING (DEMO LOCALSTORAGE) -->
+  <div id="postListingModal" class="modal-backdrop hidden">
+    <div class="modal-window modal-lg">
+      <button class="modal-close" data-close="postListingModal">✕</button>
+      <span class="section-tag">E’LON QO‘SHISH (DEMO)</span>
+      <h3 style="margin-bottom:6px;">Yangi Ko‘chmas Mulk E’lonini Joylashtirish</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+        ℹ️ Eslatma: Bu frontend demo rejimidir. Joylashtirilgan e’lon brauzeringiz xotirasida (localStorage) saqlanadi va katalogda darhol ko‘rinadi.
+      </p>
+
+      <form id="postListingForm" class="post-form-grid">
+        <div class="field-box">
+          <label>Ism va familiya *</label>
+          <input type="text" id="pOwner" required placeholder="Sardor Alimov" />
+        </div>
+        <div class="field-box">
+          <label>Telefon raqam *</label>
+          <input type="tel" id="pPhone" required placeholder="+998 90 123-45-67" />
+        </div>
+        <div class="field-box">
+          <label>E’lon nomi *</label>
+          <input type="text" id="pTitle" required placeholder="Yunusobodda 3 xonali zamonaviy kvartira" />
+        </div>
+        <div class="field-box">
+          <label>Holati *</label>
+          <select id="pDeal">
+            <option value="sotuv">Sotiladi</option>
+            <option value="ijara">Ijaraga beriladi</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>Uy turi *</label>
+          <select id="pCategory">
+            <option value="Kvartiralar">Kvartiralar</option>
+            <option value="Hovlili uylar">Hovlili uylar</option>
+            <option value="Yangi qurilgan uylar">Yangi qurilgan uylar</option>
+            <option value="Hashamatli villalar">Hashamatli villalar</option>
+            <option value="Kottejlar">Kottejlar</option>
+            <option value="Ijaraga beriladigan uylar">Ijaraga beriladigan uylar</option>
+            <option value="Sotiladigan uylar">Sotiladigan uylar</option>
+            <option value="Tijorat binolari">Tijorat binolari</option>
+            <option value="Yer uchastkalari">Yer uchastkalari</option>
+            <option value="Penthauslar">Penthauslar</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>Viloyat *</label>
+          <select id="pRegion">
+            <option value="Toshkent shahri">Toshkent shahri</option>
+            <option value="Toshkent viloyati">Toshkent viloyati</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Andijon">Andijon</option>
+            <option value="Farg‘ona">Farg‘ona</option>
+            <option value="Namangan">Namangan</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>Shahar / Tuman *</label>
+          <input type="text" id="pDistrict" required placeholder="Mirzo Ulug‘bek tumani" />
+        </div>
+        <div class="field-box">
+          <label>Narxi ($) *</label>
+          <input type="number" id="pPrice" required min="100" placeholder="95000" />
+        </div>
+        <div class="field-box">
+          <label>Xonalar soni *</label>
+          <input type="number" id="pRooms" required min="1" max="20" value="3" />
+        </div>
+        <div class="field-box">
+          <label>Umumiy maydon (m²) *</label>
+          <input type="number" id="pArea" required min="15" value="85" />
+        </div>
+        <div class="field-box">
+          <label>Qavat *</label>
+          <input type="number" id="pFloor" required min="1" max="50" value="4" />
+        </div>
+        <div class="field-box">
+          <label>Ta’mir holati *</label>
+          <select id="pRenovation">
+            <option value="Yevrota’mir">Yevrota’mir</option>
+            <option value="Mualliflik dizayni">Mualliflik dizayni</option>
+            <option value="O‘rtacha ta’mir">O‘rtacha ta’mir</option>
+            <option value="Qora suvoq (Korobka)">Qora suvoq (Korobka)</option>
+          </select>
+        </div>
+        <div class="field-box full-span">
+          <label>Uy rasmlarini yuklash (ixtiyoriy, lokal fayl)</label>
+          <input type="file" id="pImagesInput" accept="image/*" multiple />
+        </div>
+        <div class="field-box full-span">
+          <label>Qulayliklarni belgilang:</label>
+          <div class="amenities-check-grid" id="pAmenitiesCheck">
+            <label><input type="checkbox" value="Avtoturargoh" checked /> Avtoturargoh</label>
+            <label><input type="checkbox" value="Balkon" checked /> Balkon</label>
+            <label><input type="checkbox" value="Lift" /> Lift</label>
+            <label><input type="checkbox" value="Konditsioner" checked /> Konditsioner</label>
+            <label><input type="checkbox" value="Isitish tizimi" checked /> Isitish tizimi</label>
+            <label><input type="checkbox" value="Internet" checked /> Internet</label>
+            <label><input type="checkbox" value="Qo‘riqlash" /> Qo‘riqlash</label>
+            <label><input type="checkbox" value="Mebel va maishiy texnika" /> Mebel va texnika</label>
+          </div>
+        </div>
+        <div class="field-box full-span">
+          <label>Tavsif *</label>
+          <textarea id="pDesc" rows="3" required placeholder="Uy haqida batafsil ma’lumot yozing..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary full-span">E’lonni joylashtirish (Demo)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FAVORITES DRAWER -->
+  <div id="favoritesModal" class="modal-backdrop hidden">
+    <div class="modal-window modal-lg">
+      <button class="modal-close" data-close="favoritesModal">✕</button>
+      <h3>🤍 Sevimli Uylar Ro‘yxati</h3>
+      <div id="favoritesBody" class="fav-list-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: COMPARE PROPERTIES TABLE -->
+  <div id="compareModal" class="modal-backdrop hidden">
+    <div class="modal-window modal-xl">
+      <button class="modal-close" data-close="compareModal">✕</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3>⚖️ Uylarni Solishtirish (Maksimal 3 ta)</h3>
+        <button id="clearCompareBtn" class="btn btn-outline btn-sm">Ro‘yxatni tozalash</button>
+      </div>
+      <div id="compareBody" class="compare-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./index.js"></script>
+</body>
+</html>
